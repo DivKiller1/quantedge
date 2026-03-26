@@ -1,0 +1,96 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: qe_db
+    restart: unless-stopped
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c effective_cache_size=512MB
+      -c work_mem=16MB
+      -c maintenance_work_mem=64MB
+      -c max_connections=50
+      -c wal_buffers=8MB
+      -c checkpoint_completion_target=0.9
+      -c random_page_cost=1.1
+    environment:
+      POSTGRES_DB: quantedge
+      POSTGRES_USER: qe_user
+      POSTGRES_PASSWORD: qe_local_pass
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    mem_limit: 1g
+    memswap_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qe_user -d quantedge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: qe_redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    mem_limit: 300m
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: qe_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://qe_user:qe_local_pass@db:5432/quantedge
+      SYNC_DATABASE_URL: postgresql://qe_user:qe_local_pass@db:5432/quantedge
+      REDIS_URL: redis://redis:6379
+      MODEL_PATH: /app/models
+      FINBERT_PATH: /app/models/finbert
+      SHAP_CACHE_PATH: /app/shap_cache
+      BACKTEST_RESULTS_PATH: /app/backtest_results
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+      ENVIRONMENT: local
+      FINNHUB_ENABLED: ${FINNHUB_ENABLED:-false}
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+      OPENMETEO_ENABLED: ${OPENMETEO_ENABLED:-true}
+      COINGECKO_ENABLED: ${COINGECKO_ENABLED:-true}
+      KITE_ENABLED: ${KITE_ENABLED:-false}
+      KITE_API_KEY: ${KITE_API_KEY:-}
+      KITE_ACCESS_TOKEN: ${KITE_ACCESS_TOKEN:-}
+    volumes:
+      - ./models:/app/models
+      - ./data/shap_cache:/app/shap_cache
+      - ./data/backtest_results:/app/backtest_results
+      - ./backend:/app
+    mem_limit: 2g
+    memswap_limit: 2g
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: qe_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_WS_URL: ws://localhost:8000
+    mem_limit: 512m
+    depends_on:
+      - api

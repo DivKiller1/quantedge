@@ -1,0 +1,63 @@
+# Web framework
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+python-multipart==0.0.9
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+pydantic==2.6.1
+pydantic-settings==2.2.1
+
+# Database
+sqlalchemy==2.0.27
+asyncpg==0.29.0
+psycopg2-binary==2.9.9
+alembic==1.13.1
+
+# Cache
+redis==5.0.1
+hiredis==2.3.2
+
+# Scheduling
+apscheduler==3.10.4
+
+# Data
+yfinance==0.2.36
+pandas==2.2.0
+numpy<1.24
+requests==2.31.0
+beautifulsoup4==4.12.3
+feedparser==6.0.11
+
+# ML - Core (all RAM-safe)
+scikit-learn==1.4.0
+lightgbm==4.3.0
+shap==0.44.1
+hmmlearn==0.3.2
+statsmodels==0.14.1
+
+# ML - Finance
+arch==6.3.0
+vectorbt==0.26.1
+
+# NLP (FinBERT - CPU inference, 440MB model)
+transformers==4.38.1
+sentencepiece==0.2.0
+# CPU-only build — saves ~2GB vs full torch
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.2.0+cpu
+
+ta==0.11.0
+
+# Data Streams & APIs
+kiteconnect==5.0.1
+finnhub-python==2.4.20
+
+# Memory management
+psutil==5.9.8
+memory-profiler==0.61.0
+
+# Utils
+python-dotenv==1.0.1
+httpx==0.26.0
+loguru==0.7.2
+websockets==12.0
