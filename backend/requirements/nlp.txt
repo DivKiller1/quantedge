@@ -1,0 +1,8 @@
+-r ml.txt
+
+# Heavy NLP/deep-learning extras. Install only when FinBERT/TFT work is needed.
+transformers>=4.46,<5
+sentencepiece>=0.2,<0.3
+# On Windows, install CPU PyTorch from the official CPU index when desired:
+# python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.6,<2.16

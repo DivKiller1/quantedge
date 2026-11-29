@@ -1,0 +1,20 @@
+-r core.txt
+
+# Scientific stack compatible with Python 3.13
+numpy>=2.1,<2.4
+pandas>=2.2.3,<3
+scipy>=1.14,<2
+scikit-learn>=1.6,<2
+joblib>=1.4,<2
+
+# Quant / ML models used by the current backend
+lightgbm>=4.5,<5
+hmmlearn>=0.3.3,<0.4
+statsmodels>=0.14.4,<0.15
+arch>=7.2,<9
+ta>=0.11,<0.12
+
+# Optional research/explainability packages. Kept out of core startup path.
+shap>=0.46,<0.51
+vectorbt>=0.28,<0.29
+memory-profiler>=0.61,<1

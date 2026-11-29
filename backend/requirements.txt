@@ -1,0 +1,4 @@
+# Backwards-compatible default install for the QuantEdge backend.
+# Python 3.13 is the supported local/runtime baseline.
+# Heavy NLP/deep-learning packages are intentionally opt-in; see requirements/nlp.txt.
+-r requirements/ml.txt

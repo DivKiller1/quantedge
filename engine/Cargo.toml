@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/qe-core"]
+resolver = "2"

@@ -1,0 +1,11 @@
+[package]
+name = "qe-core"
+version = "0.1.0"
+edition = "2021"
+description = "Universal domain primitives for the QuantEdge trading engine"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+rust_decimal = { version = "1", features = ["serde"] }
+time = { version = "0.3", features = ["serde"] }
